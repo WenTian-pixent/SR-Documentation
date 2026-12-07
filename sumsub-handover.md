@@ -95,7 +95,8 @@ The signature is `HMAC-SHA256(timestamp + method + path + body)` using `SUMSUB_A
 ## 6. Webhook
 
 - **Endpoint:** `POST /player/kyc` (player auth not required, in [`player.routes.ts`](../packages/app/src/routes/player.routes.ts))
-- **Security:** Sumsub sends header `x-payload-digest`. We compute HMAC-SHA512 of the raw body with `SUMSUB_WEBHOOK_SECRET` and compare (`verifySignature`).
+- **Security:** Sumsub sends header `x-payload-digest`. We compute HMAC-SHA512 of the **raw body** with `SUMSUB_WEBHOOK_SECRET` and compare (`verifySignature`).
+- In order to get the raw body, use `express.json({ verify: (...) => {} })` middleware at the base routes
 - We reply success **first**, then process (`handleKyc`). So Sumsub never waits for us.
 
 ### What `handleKyc` does
