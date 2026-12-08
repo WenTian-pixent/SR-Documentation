@@ -19,11 +19,12 @@ Main code file: `packages/common/services/tatumService.ts`
 
 | Word | Meaning |
 | --- | --- |
-| **Alert** | A watch on one wallet address. In Tatum's own words it is called a **subscription**. In our code we call it `alert`. |
+| **Alert** | Watch player's wallet address activity. In our code we call it `alert`. |
 | **Chain** | The blockchain, for example Tron, Ethereum, Bitcoin. |
 | **Native coin** | The main coin of a chain, for example BTC, ETH, SOL, TRX. |
 | **Fungible token** | A token that lives on a chain. We only support **USDT (Tether)**. |
 | **Finality** | How sure the chain is about the transaction. We use `confirmed`. |
+| **Template** | The webhook payload format config. |
 | **NP** | NOWPayments. It gives us the deposit address. |
 | **IPN** | NP's webhook. |
 
@@ -31,18 +32,7 @@ Main code file: `packages/common/services/tatumService.ts`
 
 ## 3. Sequence Diagram
 
-```text
-Player       App            Tatum          Blockchain       payment
-  | get addr  |                |                |                |
-  |---------->| (NP generate deposit address)   |                |
-  |           | create alert ->|                |                |
-  |<- address-|                |                |                |
-  |-------------- sends crypto ---------------->|                |
-  |                            |<-- sees it ----|                |
-  |                            |------ webhook (POST /deposit) ->|
-  |                            |                |  check, save   |
-  |                            |                |  deposit txn   |
-```
+![tatum-sequence](./images/tatum-images/tatum-sequence.png)
 
 In short:
 
@@ -51,7 +41,7 @@ In short:
 3. Player sends crypto.
 4. Tatum tells us early. We save a deposit record.
 5. Later, NP sends its IPN then we stop the Tatum alert (**delete alert**).
-6. If the player doesn't send crypto within **7 days**, the player's deposit transaction will only come from Tatum webhook until the player generates a new deposit address in App.
+6. If the player doesn't send crypto within **7 days**, NP no longer sends its IPN and future player deposits will only come from Tatum webhook until the player generates a new deposit address in App.
 
 ---
 
@@ -64,7 +54,7 @@ In short:
 | `packages/app/src/services/depositService.ts` | **Create** alert after the address is made. |
 | `packages/payment/src/services/handleDeposit.ts` | Receive `POST /payment/deposit` from Tatum. |
 | `packages/payment/src/services/depositIpnService.ts` | **Delete** alert (not needed anymore). |
-| `packages/cms/src/services/playerService.ts` | Player not Active → **delete** alerts. Player Active again → **create** alerts. |
+| `packages/cms/src/services/playerService.ts` | If player deposit address `isNpIpnCalled` is false, player not active → **delete** alerts. Player active again → **create** alerts. |
 | `packages/cms/src/routes/tatum.routes.ts` | `GET /tatum/alert/count` – how many alerts we have now (admin only). |
 
 ---
@@ -143,15 +133,14 @@ The code handles both: `payload.to ?? payload.address` and `payload.value ?? pay
 
 ## 7. Alert Life Cycle
 
-| Event | Alert action | `isSubscribed` in `crypto_addresses` |
+| Event | Alert action | `isSubscribed` in `CryptoAddressesCollection` |
 | --- | --- | --- |
 | New address created | Create | `true` |
 | Player asks address again, IPN not called, alert missing | Create again | `true` |
 | NP IPN received for this address | Delete | `false` |
 | Tatum webhook arrives after IPN was called | Delete | `false` |
-| Address expired (IPN never called) | Delete, then delete the address | – |
-| Admin sets player to not Active (single or bulk) | Delete | `false` |
-| Admin sets player to Active (single or bulk) | Create | `true` |
+| Address expired (IPN never called) | Delete, then delete the address | `false` |
+| Admin update player status | Create/Delete | `true/false` |
 
 ---
 
