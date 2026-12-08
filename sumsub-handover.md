@@ -19,8 +19,6 @@ Main code file: `packages/common/services/sumsubService.ts`
 | --- | --- |
 | **Applicant** | A player's record inside Sumsub. Its ID is saved in our database as `kycId`. |
 | **Level** | A set of steps Sumsub asks the player to do (for example: ID + phone check). We have two levels: KYC level (standard) and Facial Scan level (applicant action). |
-| **Access token** | A short-lived key. The frontend uses it to open the Sumsub verification screen (SDK). |
-| **Webhook** | Sumsub calls our server whenever an event was triggered. |
 | **Applicant action** | A one-time extra check for an existing applicant. We use it for the face scan. |
 | **GREEN / RED** | GREEN = passed. RED = failed. |
 | **externalUserId** | Our player's `externalPlayerId`. This is how we match a Sumsub applicant to our player. |
@@ -28,21 +26,7 @@ Main code file: `packages/common/services/sumsubService.ts`
 ---
 
 ## 3. Sequence Diagram
-
-```text
-Frontend                        Backend                  Sumsub
-   |  POST /player/kycAccessToken  |                        |
-   |------------------------------>|  create access token   |
-   |                               |----------------------->|
-   |<----------- token ------------|<-----------------------|
-   |                                                        |
-   |    Player uploads documents/face using Sumsub SDK      |
-   |------------------------------------------------------->|
-   |                                                        |
-   |                               |  POST /player/kyc      |
-   |                               |<------ webhook --------|
-   |                               | update player in DB    |
-```
+![sumsub-sequence](./images/sumsub-images/sumsub-sequence.png)
 
 ---
 
@@ -54,8 +38,9 @@ Frontend                        Backend                  Sumsub
 2. Backend checks: brand has KYC enabled, email is verified, mobile exists, player is not already rejected.
 3. Backend asks Sumsub for an access token (`generateAccessToken`) using the **KYC level**.
 4. Backend returns the token to Frontend to initiate the SDK.
-5. Player completes the steps in the Sumsub SDK screen.
-6. Sumsub sends webhooks and update the player's KYC status.
+5. At this point, Sumsub will **create** the applicant and sends a webhook (`applicantCreated`).
+6. Player completes the steps in the Sumsub SDK screen.
+7. Sumsub sends webhooks and update the player's KYC status.
 
 ### 4.2 Face Scan (For Resetting 2FA/TOTP)
 
