@@ -9,7 +9,7 @@ In our system, Sumsub is used for two things:
 1. **Identity check (KYC)** – the player must pass KYC in order to access the deposit/withdrawal system (unless KYC is disabled in brand).
 2. **Face scan** – the player proves it is really them before we reset their 2FA (TOTP).
 
-Main code file: [`packages/common/services/sumsubService.ts`](../packages/common/services/sumsubService.ts)
+Main code file: `packages/common/services/sumsubService.ts`
 
 ---
 
@@ -48,7 +48,7 @@ Frontend                        Backend                  Sumsub
 
 ## 4. Flows
 
-### 4.1 Flow A – Normal KYC
+### 4.1 Normal KYC
 
 1. Frontend calls `POST /player/kycAccessToken` (player must be logged in).
 2. Backend checks: brand has KYC enabled, email is verified, mobile exists, player is not already rejected.
@@ -57,7 +57,7 @@ Frontend                        Backend                  Sumsub
 5. Player completes the steps in the Sumsub SDK screen.
 6. Sumsub sends webhooks and update the player's KYC status.
 
-### 4.2 Flow B – Face Scan (For Resetting 2FA/TOTP)
+### 4.2 Face Scan (For Resetting 2FA/TOTP)
 
 1. Frontend calls `POST /player/kycAccessToken` with `verifyFace: true`.
 2. Backend checks: player already has a `kycId` and is not rejected.
@@ -71,7 +71,7 @@ Frontend                        Backend                  Sumsub
 
 ## 5. What Does `SumsubService` do?
 
-| Method name | Function | In used? |
+| Method | Function | In used? |
 | --- | --- | --- |
 | `generateAccessToken` | Make an access token for the SDK | Yes |
 | `createApplicantAction` | Make a face-scan action | Yes |
@@ -92,7 +92,7 @@ The signature is `HMAC-SHA256(timestamp + method + path + body)` using `SUMSUB_A
 
 ## 6. Webhook
 
-- **Endpoint:** `POST /player/kyc` (player auth not required, in [`player.routes.ts`](../packages/app/src/routes/player.routes.ts))
+- **Endpoint:** `POST /player/kyc` (player auth not required, in `player.routes.ts`)
 - **Security:** Sumsub sends header `x-payload-digest`. We compute HMAC-SHA512 of the **raw body** with `SUMSUB_WEBHOOK_SECRET` and compare (`verifySignature`).
 - In order to get the raw body, use `express.json({ verify: (...) => {} })` middleware at the base routes
 - We reply success **first**, then process (`handleKyc`). So Sumsub never waits for us.
@@ -121,7 +121,7 @@ After the database update, we also **delete the player cache in Redis** so the n
 
 ## 7. Settings (Environment Variables)
 
-Set in the `.env` file. See [`.env-sample`](../packages/common/.env-sample) and [`commonConfig.ts`](../packages/common/config/commonConfig.ts).
+Set in the `.env` file. See `.env-sample` and `commonConfig.ts`.
 
 | Variable | Meaning | Required at startup? |
 | --- | --- | --- |
@@ -157,10 +157,10 @@ Please make sure these are set in the Sumsub dashboard:
 
 | File | Purpose |
 | --- | --- |
-| [`packages/common/services/sumsubService.ts`](../packages/common/services/sumsubService.ts) | All Sumsub logic |
-| [`packages/common/types/sumsub.types.ts`](../packages/common/types/sumsub.types.ts) | Types and enums (event types, GREEN/RED, etc.) |
-| [`packages/app/src/routes/player.routes.ts`](../packages/app/src/routes/player.routes.ts) | `POST /player/kyc` (webhook) and `POST /player/kycAccessToken` |
-| [`packages/app/src/services/playerService.ts`](../packages/app/src/services/playerService.ts) | `generateKycAccessToken`, `resetTotp`, and mobile change (reset phone step) |
+| `packages/common/services/sumsubService.ts` | All Sumsub logic |
+| `packages/common/types/sumsub.types.ts` | Types and enums |
+| `packages/app/src/routes/player.routes.ts` | `POST /player/kyc` (webhook) and `POST /player/kycAccessToken` |
+| `packages/app/src/services/playerService.ts` | `generateKycAccessToken`, `resetTotp`, and mobile change (reset phone step) |
 
 ---
 
@@ -192,13 +192,14 @@ Please make sure these are set in the Sumsub dashboard:
 |---|---|
 | Main Website | [Visit Website](https://sumsub.com/) |
 | API Documentation | [View API Docs](https://docs.sumsub.com/reference/about-sumsub-api) |
+| API Sign Requests | [View API Sign Guide](https://docs.sumsub.com/reference/authentication#sign-requests) |
 | WebSDK Documentation | [View WebSDK Docs](https://docs.sumsub.com/docs/about-web-sdk)
 
 ---
 
-1. Applicant list ![sumsub-applicant-list](./images/sumsub-images/sumsub-applicant-list.png)
-2. To reset applicant KYC status ![sumsub-reset-applicant](./images/sumsub-images/sumsub-reset-applicant.png)
-3. Verification levels ![sumsub-applicant-verification-level](./images/sumsub-images/sumsub-verification-levels.png)
+1. Applicant List ![sumsub-applicant-list](./images/sumsub-images/sumsub-applicant-list.png)
+2. To Reset Applicant KYC Status ![sumsub-reset-applicant](./images/sumsub-images/sumsub-reset-applicant.png)
+3. Verification Levels ![sumsub-applicant-verification-level](./images/sumsub-images/sumsub-verification-levels.png)
 4. Webhook ![sumsub-webhook](./images/sumsub-images/sumsub-webhook.png)
 5. Webhook Resend ![sumsub-webhook-resend](./images/sumsub-images/sumsub-webhook-resend.png)
 6. App Token ![sumsub-apptoken](./images/sumsub-images/sumsub-apptoken.png)

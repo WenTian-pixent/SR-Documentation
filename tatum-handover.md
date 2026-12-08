@@ -9,9 +9,9 @@ To circumvent this, our Tatum webhook will create a deposit transaction which ou
 
 We use Tatum for **deposit only**. We do not use it for withdrawal.
 
-Main code file: [`packages/common/services/tatumService.ts`](../packages/common/services/tatumService.ts)
+Main code file: `packages/common/services/tatumService.ts`
 
-> Tatum works together with NOWPayments (NP). Please read [nowpayments-paymentgateway-handover.md](./nowpayments-handover.md) too.
+> Tatum works together with NOWPayments (NP). Please read `nowpayments-paymentgateway-handover.md`.
 
 ---
 
@@ -57,19 +57,21 @@ In short:
 
 ## 4. Where is Tatum Used?
 
-| Place | File | What it does |
-| --- | --- | --- |
-| Generate player deposit address | `packages/app/src/services/depositService.ts` | **Create** alert after the address is made. |
-| Webhook | `packages/payment/src/services/handleDeposit.ts` | Receive `POST /payment/deposit` from Tatum. |
-| NP IPN | `packages/payment/src/services/depositIpnService.ts` | **Delete** alert (not needed anymore). |
-| Admin changes player status | `packages/cms/src/services/playerService.ts` | Player not Active → **delete** alerts. Player Active again → **create** alerts. |
-| Admin check | `packages/cms/src/routes/tatum.routes.ts` | `GET /tatum/alert/count` – how many alerts we have now (admin only). |
+| File | Purpose |
+| --- | --- |
+| `packages/common/services/tatumService.ts` | All Tatum logic |
+| `packages/common/types/tatum.types.ts` | Types and enums |
+| `packages/app/src/services/depositService.ts` | **Create** alert after the address is made. |
+| `packages/payment/src/services/handleDeposit.ts` | Receive `POST /payment/deposit` from Tatum. |
+| `packages/payment/src/services/depositIpnService.ts` | **Delete** alert (not needed anymore). |
+| `packages/cms/src/services/playerService.ts` | Player not Active → **delete** alerts. Player Active again → **create** alerts. |
+| `packages/cms/src/routes/tatum.routes.ts` | `GET /tatum/alert/count` – how many alerts we have now (admin only). |
 
 ---
 
 ## 5. What Does `TatumService` do?
 
-| Method | What it does |
+| Method | Function |
 | --- | --- |
 | `getAlerts` | List alerts. Can filter by `address`. Used to identify whether alert already exists. |
 | `getAlertCount` | Count all alerts. Used by admin. |
@@ -155,7 +157,7 @@ The code handles both: `payload.to ?? payload.address` and `payload.value ?? pay
 
 ## 8. Settings (Environment Variables)
 
-Set in the `.env` file. See [`.env-sample`](../packages/common/.env-sample) and [`commonConfig.ts`](../packages/common/config/commonConfig.ts).
+Set in the `.env` file. See `.env-sample` and `commonConfig.ts`.
 
 | Variable | Meaning |
 | --- | --- |
