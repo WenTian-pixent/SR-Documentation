@@ -2,7 +2,7 @@
 
 ## 1. What is Sumsub?
 
-Sumsub is a 3rd-party company that does **KYC** (Know Your Customer). KYC means checking that a player is a real person. The player shows an ID document and sometimes a face scan.
+Sumsub is a 3rd-party service that does **KYC** (Know Your Customer). KYC means checking that a player is a real person. The player shows an ID document and sometimes a face scan.
 
 In our system, Sumsub is used for two things:
 
@@ -48,7 +48,7 @@ Frontend                        Backend                  Sumsub
 
 ## 4. Flows
 
-### Flow A – Normal KYC
+### 4.1 Flow A – Normal KYC
 
 1. Frontend calls `POST /player/kycAccessToken` (player must be logged in).
 2. Backend checks: brand has KYC enabled, email is verified, mobile exists, player is not already rejected.
@@ -57,7 +57,7 @@ Frontend                        Backend                  Sumsub
 5. Player completes the steps in the Sumsub SDK screen.
 6. Sumsub sends webhooks and update the player's KYC status.
 
-### Flow B – Face scan (for resetting 2FA/TOTP)
+### 4.2 Flow B – Face Scan (For Resetting 2FA/TOTP)
 
 1. Frontend calls `POST /player/kycAccessToken` with `verifyFace: true`.
 2. Backend checks: player already has a `kycId` and is not rejected.
@@ -69,9 +69,7 @@ Frontend                        Backend                  Sumsub
 
 ---
 
-## 5. API Calls
-
-All calls go through one private method `SumsubService.request`. It adds the security headers for us.
+## 5. What Does `SumsubService` do?
 
 | Method name | Function | In used? |
 | --- | --- | --- |
@@ -85,7 +83,7 @@ All calls go through one private method `SumsubService.request`. It adds the sec
 
 > The applicant is normally created by Sumsub itself when the player starts the SDK. Sumsub then sends the `applicantCreated` webhook.
 
-### How requests are signed
+### 5.1 How Requests are Signed
 
 Every request sends 3 headers: `X-App-Token`, `X-App-Access-Ts` (time), and `X-App-Access-Sig` (signature).
 The signature is `HMAC-SHA256(timestamp + method + path + body)` using `SUMSUB_API_KEY`. See `SumsubService.headers`.
@@ -99,9 +97,9 @@ The signature is `HMAC-SHA256(timestamp + method + path + body)` using `SUMSUB_A
 - In order to get the raw body, use `express.json({ verify: (...) => {} })` middleware at the base routes
 - We reply success **first**, then process (`handleKyc`). So Sumsub never waits for us.
 
-### What `handleKyc` does
+### 6.1 What `handleKyc` Does
 
-First it finds the player by `externalPlayerId` using `externalUserId` from Sumsub. It stops (and only logs a warning) if the player is not found or the brand has `kycEnabled = false`.
+First it finds the player by `externalPlayerId` using `externalUserId` from Sumsub. It stops if the player is not found or the brand has `kycEnabled = false`.
 
 | Webhook type | Condition | What we do |
 | --- | --- | --- |
@@ -115,13 +113,13 @@ First it finds the player by `externalPlayerId` using `externalUserId` from Sums
 
 After the database update, we also **delete the player cache in Redis** so the new status shows immediately.
 
-### KYC status enum
+### 6.2 KYC Status Enum
 
 `pending` → `approved` or `rejected` (see `KycStatus`).
 
 ---
 
-## 7. Configuration (Environment Variables)
+## 7. Settings (Environment Variables)
 
 Set in the `.env` file. See [`.env-sample`](../packages/common/.env-sample) and [`commonConfig.ts`](../packages/common/config/commonConfig.ts).
 
@@ -133,8 +131,8 @@ Set in the `.env` file. See [`.env-sample`](../packages/common/.env-sample) and 
 | `SUMSUB_WEBHOOK_SECRET` | Secret to handshake incoming webhook payload | Yes |
 | `SUMSUB_KYC_LEVEL_NAME` | Level name for KYC | Yes |
 | `SUMSUB_FACIAL_SCAN_LEVEL_NAME` | Level name for face scan | Yes |
-| `SUMSUB_KYC_TTL_IN_SECONDS` | How long the KYC token lives (default `300`) | No |
-| `SUMSUB_KYC_ACTION_TTL_IN_SECONDS` | How long the face-scan token and Redis result live (default `300`) | No |
+| `SUMSUB_KYC_TTL_IN_SECONDS` | How long the KYC token lives | No |
+| `SUMSUB_KYC_ACTION_TTL_IN_SECONDS` | How long the face-scan token and Redis result live | No |
 
 Notes:
 
@@ -155,7 +153,7 @@ Please make sure these are set in the Sumsub dashboard:
 
 ---
 
-## 9. Where Sumsub Is Used in the Code
+## 9. Where Sumsub is Used in the Code
 
 | File | Purpose |
 | --- | --- |
@@ -181,7 +179,7 @@ Please make sure these are set in the Sumsub dashboard:
 ## 11. Things to Know / Known Limits
 
 - A player that is `rejected` (FINAL) cannot get a new token from our API. To allow them again, it must be handled manually (reset the applicant in the Sumsub dashboard).
-- Changing the mobile number resets the Phone step in Sumsub and makes `isMobileVerified = false`. After the player passes again, a **30-day cooldown** for changing mobile starts.
+- Changing the mobile number resets the Phone step in Sumsub and makes `isMobileVerified = false`. After the player passes again, a **30 day cooldown** for changing mobile starts.
 - Under the endpoint: `/app/player/kyc`, we reply to the webhook **before** processing. If our processing fails, Sumsub will not know and will not retry. Check the logs and require manual intervention.
 - The face-scan Redis key `kyc:face-scan:{externalPlayerId}` is used as a marker that the player has successfully passed the face-scan applicant action.
 - Unused methods (`createApplicant`, `getDocumentsInfo`, `getDocumentImage`) can stay for future use in CMS or be removed.
@@ -202,4 +200,5 @@ Please make sure these are set in the Sumsub dashboard:
 2. To reset applicant KYC status ![sumsub-reset-applicant](./images/sumsub-images/sumsub-reset-applicant.png)
 3. Verification levels ![sumsub-applicant-verification-level](./images/sumsub-images/sumsub-verification-levels.png)
 4. Webhook ![sumsub-webhook](./images/sumsub-images/sumsub-webhook.png)
-5. App Token ![sumsub-apptoken](./images/sumsub-images/sumsub-apptoken.png)
+5. Webhook Resend ![sumsub-webhook-resend](./images/sumsub-images/sumsub-webhook-resend.png)
+6. App Token ![sumsub-apptoken](./images/sumsub-images/sumsub-apptoken.png)
