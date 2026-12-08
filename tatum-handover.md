@@ -55,7 +55,7 @@ In short:
 
 ---
 
-## 4. Where is Tatum used?
+## 4. Where is Tatum Used?
 
 | Place | File | What it does |
 | --- | --- | --- |
@@ -67,7 +67,7 @@ In short:
 
 ---
 
-## 5. What does `TatumService` do?
+## 5. What Does `TatumService` do?
 
 | Method | What it does |
 | --- | --- |
@@ -79,14 +79,14 @@ In short:
 | `translateNpCurrencyToAlert` | To translate NP crypto code to Tatum equivalent
 | `translateAlertToNpCurrency` | To translate Tatum crypto code to NP equivalent |
 
-### 5.1 Alert types
+### 5.1 Alert Types
 
 | Type | Used for |
 | --- | --- |
 | `INCOMING_NATIVE_TX` | Native coin (BTC, ETH, SOL, TRX). |
 | `INCOMING_FUNGIBLE_TX` | USDT token. |
 
-### 5.2 Supported coins
+### 5.2 Supported Coins
 
 | Chain | Native coin | USDT |
 | --- | --- | --- |
@@ -107,7 +107,7 @@ We create an alert with parameters:
 - `templateId = 'enriched'`
 
 This changes the webhook format.
-Only Bitcoin and Solana chain can't assign a response format template.
+Only Bitcoin and Solana chain can't assign a template.
 Because of this, the webhook data has **two forms**:
 
 | Chain | Address field | Amount field |
@@ -163,7 +163,7 @@ Set in the `.env` file. See [`.env-sample`](../packages/common/.env-sample) and 
 | `TATUM_API_HOST` | Tatum API URL |
 | `TATUM_WEBHOOK_SECRET` | Secret to handshake incoming webhook payload |
 
-### 8.1 How to set the webhook secret in Tatum (one time per environment)
+### 8.1 How to set the Webhook Secret in Tatum (One Time per Environment)
 
 Run this once to configure Tatum webhook secret to use for the webhook signature handshake:
 
@@ -183,12 +183,12 @@ If the secret in Tatum and in our `.env` is different, **every webhook will fail
 ## 9. Things to Know / Be Careful
 
 1. **Tatum webhook doesn't credit to balance.** It only creates a deposit transaction record. Require CMS admin intervention.
-2. **Alert limit.** Only a number of alerts can be active per API key. Use `GET /tatum/alert/count` (admin) to check. Either delete existing alerts or purchase another Tatum dedicated API key.
+2. **Alert limit.** Only a number of alerts can be active per API key. Use `GET /tatum/alert/count` (admin) to check. Either delete existing alerts or purchase another Tatum dedicated API key, best to contact sales team.
 3. **Different environments need its own setup.** Each environment (dev, staging, production) needs its own API key and webhook secret.
 
 ---
 
-## 10. Quick Troubleshooting
+## 10. Troubleshooting
 
 | Problem | What to check |
 | --- | --- |
@@ -199,7 +199,7 @@ If the secret in Tatum and in our `.env` is different, **every webhook will fail
 
 ---
 
-## 11. Where Tatum Is Used in the Code
+## 11. Where Tatum is Used in the Code
 
 | File | Purpose |
 | --- | --- |
@@ -220,8 +220,10 @@ If the secret in Tatum and in our `.env` is different, **every webhook will fail
 |---|---|
 | Main Website | [Visit Website](https://tatum.io/) |
 | API Documentation | [View API Docs](https://docs.tatum.io/reference/getting-started) |
+| Pricing (Alerts limit) | [View Pricing](https://tatum.io/pricing) |
 
 ---
 
 1. API Keys ![tatum-apikeys](./images/tatum-images/tatum-apikeys.png)
 2. Alerts ![tatum-alerts](./images/tatum-images/tatum-alerts.png)
+3. Create Alert ![tatum-create-alert](./images/tatum-images/tatum-create-alert.png)
