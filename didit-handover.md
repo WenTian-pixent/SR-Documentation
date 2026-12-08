@@ -116,7 +116,7 @@ If you add a **new coin**, add it to `NpCurrencyDiditCurrencyMap`.
 
 1. **No retry.** If Didit is down, the call fails once. A deposit will become `Failed`. Require admin manual intervention.
 2. The `assetSymbol` is sent to Didit as `blockchain` in `walletScreening`. Make sure the value matches what Didit accepts.
-3. In `NpCurrencyDiditCurrencyMap`, Binance USDT uses `BNB` value. But Tron USDT uses `USDT` value. Make sure to test `createTransaction` for future chain USDT. Didit documentation fails to specify the correct value.
+3. In `NpCurrencyDiditCurrencyMap`, Binance USDT uses `BNB` value. But Tron USDT uses `USDT` value. Make sure to test `createTransaction` for future blockchain USDT. Didit documentation fails to specify the correct value.
 4. CMS can only view the withdrawal screening PDF report. Deposit screening PDF report can only be viewed in the Didit dashboard.
 
 ## 9. Troubleshooting
