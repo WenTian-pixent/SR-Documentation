@@ -1,54 +1,61 @@
-# Handover: Didit Service
+# Didit Service - Handover Guide
 
 ## 1. What is Didit?
 
-Didit is an outside company (a third-party service). We use it for **KYT** checks.
+Didit is a 3rd-party service that does **KYT** (Know Your Transaction). KYT means checking if a crypto wallet or a crypto transaction is risky. For example, the crypto may come from a malicious or a banned wallet.
 
-**KYT** means *Know Your Transaction*. It checks if a crypto wallet or a crypto payment is risky. For example, the money may come from crime or a banned wallet.
+In our system, Didit is used for two things to assess whether it is linked to suspicious, illicit, sanctioned, high-risk wallets, or activities:
 
-We call Didit through its API (a web link we send requests to). We do not run Didit ourselves.
+1. Check incoming deposit transaction hash
+2. Check player withdrawal address
 
-## 2. Where is the code?
+Main code file: `packages/common/services/diditService.ts`
 
-| What | File |
+> Didit works together with NOWPayments (NP). Please read `nowpayments-paymentgateway-handover.md`.
+
+---
+
+## 2. Simple Words (Glossary)
+
+| Word | Meaning |
 | --- | --- |
-| Main service (calls Didit) | `packages/common/services/diditService.ts` |
-| Types and rules (status, severity) | `packages/common/types/didit.types.ts` |
-| Settings (API key and host) | `packages/common/config/commonConfig.ts` |
-| Example env file | `packages/common/.env-sample` |
-| Deposit: automatic check | `packages/payment/src/services/depositIpnService.ts` |
-| Deposit: manual check (CMS) | `packages/cms/src/services/adminDepositService.ts` (`depositKyt`) |
-| Withdrawal: manual check (CMS) | `packages/cms/src/services/adminWithdrawalService.ts` (`withdrawalKyt`, `withdrawalKytPdf`) |
 
-## 3. Settings you need
+## 3. Sequence Diagram
 
-Set these two values in the environment (`.env`):
+---
+
+## 2. Where is Didit Used?
+
+| File | Purpose |
+| --- | --- |
+| `packages/common/services/diditService.ts` | All Didit logic | 
+| `packages/common/types/didit.types.ts` | Types, maps, enums |
+| `packages/payment/src/services/depositIpnService.ts` | Deposit: automatic check |
+| `packages/cms/src/services/adminDepositService.ts` | Deposit: manual check (CMS) |
+| `packages/cms/src/services/adminWithdrawalService.ts` | Withdrawal: manual check & PDF report (CMS) | 
+
+## 3. Settings (Environment Variables)
+
+Set in the `.env` file. See `.env-sample` and `commonConfig.ts`.
 
 | Name | Meaning |
 | --- | --- |
-| `DIDIT_API_KEY` | Secret key to use Didit. Sent in the header `x-api-key`. |
-| `DIDIT_API_HOST` | Base URL of the Didit API. |
+| `DIDIT_API_KEY` | Our Didit API key. Sent in the header `x-api-key`. |
+| `DIDIT_API_HOST` | Didit API URL |
 
-If they are empty, the code does not crash on start. But every Didit call will fail. Do not share or commit the API key.
+## 4. What Does `DiditService` do?
 
-## 4. What `DiditService` can do
-
-`DiditService` has three calls to Didit and two "check result" helpers.
-
-### Calls to Didit
-
-| Function | Didit endpoint | Used for |
-| --- | --- | --- |
-| `createTransaction` | `POST /v3/transactions` | **Deposit** check. We send the deposit details. Didit also screens the crypto wallet. |
-| `walletScreening` | `POST /v3/wallet-screening/` | **Withdrawal** check. We send the player's wallet address and ask Didit if it is safe. |
-| `walletScreeningPdf` | `POST /v3/wallet-screening/pdf` | Make a **PDF report** from a saved withdrawal check result. |
+| Method | Function |
+| --- | --- |
+| `createTransaction` | **Deposit** check. We send the deposit details to perform crypto screening. |
+| `walletScreening` | **Withdrawal** check. We send the player's wallet address to check if it's safe. |
+| `walletScreeningPdf` | Make a **PDF report** from a saved withdrawal check result. |
 
 Notes:
 
 - All calls return the raw response as a `Buffer`. The caller must do `JSON.parse(buffer.toString())` to read it.
-- If Didit returns an error, the service throws an `Error` that starts with `Didit API error:` and includes the URL, status code and message.
 
-### Check result helpers
+### 4.1 Check Result Helpers
 
 | Function | Used for | Returns |
 | --- | --- | --- |
@@ -57,7 +64,7 @@ Notes:
 
 The result **passes** only when **all** values are `true`.
 
-## 5. When is a check "pass" or "fail"?
+### 4.2 When is a Check "pass" or "fail"?
 
 | Check | Pass when |
 | --- | --- |
@@ -65,13 +72,11 @@ The result **passes** only when **all** values are `true`.
 | `validStatus` | Screening status is `SCREENED` (other values: `PENDING`, `ERROR`) |
 | `allowedSeverity` | Risk level is `UNKNOWN`, `LOW` or `MEDIUM` |
 
-Risk levels `HIGH` and `CRITICAL` always **fail**. The allowed list is `DiditAllowSeverity` in `didit.types.ts`. Change it there if the business wants a different risk rule.
+Risk levels `HIGH` and `CRITICAL` always **fail**. The allowed list is `DiditAllowSeverity` in `didit.types.ts`.
 
-## 6. How it is used
+## 6. Flows
 
-### 6.1 Deposit (automatic)
-
-File: `depositIpnService.ts`
+### 6.1 Deposit (NowPayments IPN)
 
 1. NOWPayments tells us the deposit is **completed** (IPN message).
 2. We check the amount is not zero and not below the minimum.
@@ -79,42 +84,32 @@ File: `depositIpnService.ts`
 4. We check the result:
    - **Pass**: `kytStatus = verifiedPass`. Then we credit the player's wallet.
    - **Fail**: `kytStatus = verifiedFail`, deposit status = `Failed`. We send a "deposit failed" email and an SSE event `DepositRejected`. No credit.
-   - **Didit call error** (network down, wrong key, etc.): deposit status = `Failed`, email sent, SSE event `DepositFailed`. `kytStatus` stays `pending`.
 
-### 6.2 Deposit (manual, from CMS)
+### 6.2 Deposit (CMS Manual)
 
-File: `adminDepositService.ts` → `depositKyt`
-
-- Used by an admin to run the check again, for deposits where `kytStatus` is still `pending`.
+- Admin runs the check for deposits where `kytStatus` is still `pending`.
 - If `kytStatus` is not `pending`, it throws `kytAlreadyVerified`.
-- Same pass/fail rule as above.
 - On fail, the deposit becomes `Failed` and a `DepositRejected` event is sent.
 
-### 6.3 Withdrawal (manual, from CMS)
+### 6.3 Withdrawal (CMS Manual)
 
-File: `adminWithdrawalService.ts` → `withdrawalKyt`
-
-- An admin runs the check. Only works when `kytStatus` is `pending`.
-- We call `walletScreening` with `direction = outbound`.
-- We save the raw Didit response in the field `kytRawBody`.
-- We set `kytStatus` to `verifiedPass` or `verifiedFail`.
+- Admin runs the check when `kytStatus` is `pending`.
+- Call `walletScreening` with `direction = outbound`.
+- Save the raw Didit response in the field `kytRawBody`.
+- Set `kytStatus` to `verifiedPass` or `verifiedFail`.
 - When the admin approves the withdrawal:
   - Normal approve needs `kytStatus = verifiedPass`.
   - **Force approve** is allowed if the KYT is not `pending` (so a `verifiedFail` can be forced). It cannot be forced while still `pending`.
 
-### 6.4 Withdrawal PDF report
+### 6.4 Generate Withdrawal PDF report
 
-`withdrawalKytPdf` reads `kytRawBody` and calls `walletScreeningPdf` to get a PDF. If `kytRawBody` is empty, it throws `noDataToGeneratePdf`. So run `withdrawalKyt` first.
+`withdrawalKytPdf` reads `kytRawBody` and calls `walletScreeningPdf` to get PDF. If `kytRawBody` is empty, it throws `noDataToGeneratePdf`. So run `withdrawalKyt` first.
 
-## 7. KYT status values
+## 7. KYT Status Enum
 
-| Value | Meaning |
-| --- | --- |
-| `pending` | Not checked yet (default) |
-| `verifiedPass` | Check passed |
-| `verifiedFail` | Check failed |
+`pending` → `verifiedPass` or `verifiedFail` (see `KytStatus`).
 
-## 8. What we send to Didit for a deposit
+## 8. Didit Deposit Request Body
 
 In `createTransaction`:
 
@@ -122,32 +117,37 @@ In `createTransaction`:
 - `currency` is changed to the Didit format using `NpCurrencyDiditCurrencyMap` (for example NOWPayments Tron USDT → Didit Tether).
 - `subject` is our company (`StackRoll`). Its `vendor_data` is `playerId_SK_currency`.
 - `counterparty` is the player. Its `vendor_data` is `playerId_SK`.
-- `include_crypto_screening: true` makes Didit also check the wallet.
+- `include_crypto_screening: true` to perform crypto screening.
 
-If you add a **new coin**, add it to `NpCurrencyDiditCurrencyMap`. If not, the currency will be `undefined`.
+If you add a **new coin**, add it to `NpCurrencyDiditCurrencyMap`.
 
-## 9. Things to be careful about (known issues)
+## 9. Things to Know / Known Limits
 
-1. **No retry.** If Didit is down, the call fails once. A deposit will become `Failed`. Admin may need to check it by hand.
-2. **`walletScreeningPdf` sends `input.toString()`.** It turns the saved Buffer into text before sending. Test this if the PDF looks wrong.
-3. **`customHeaders` is not used.** The `request` function accepts `customHeaders`, but it always uses the default headers (`Content-Type` and `x-api-key`).
-4. **Error message only shows the first field** of Didit's error response (`parseErrorDetail`).
-5. **No timeout** is set on `fetch`.
-6. **`DIDIT_API_HOST` has no default.** It must be set in every environment.
-7. The `assetSymbol` is sent to Didit as `blockchain` in `walletScreening`. Make sure the value matches what Didit accepts.
+1. **No retry.** If Didit is down, the call fails once. A deposit will become `Failed`. Require admin manual intervention.
+2. The `assetSymbol` is sent to Didit as `blockchain` in `walletScreening`. Make sure the value matches what Didit accepts.
+3. In `NpCurrencyDiditCurrencyMap`, Binance USDT uses `BNB` value. But Tron USDT uses `USDT` value. Make sure to test `createTransaction` for future chain USDT. Didit documentation fails to specify the correct value.
+4. CMS can only view the withdrawal screening PDF report. Deposit screening PDF report can only be viewed in the Didit dashboard.
 
-## 10. Quick troubleshooting
+## 10. Troubleshooting
 
 | Problem | What to check |
 | --- | --- |
-| `Didit API error: ... 401/403` | `DIDIT_API_KEY` is wrong or expired. |
-| `fetch failed` or invalid URL | `DIDIT_API_HOST` is empty or wrong. |
-| `Didit API error: ... 400` | Read the message. Maybe the currency is not mapped, or the address is invalid. |
 | Good deposits keep failing | Check the Didit response (`status`, `provider_results[0].status`, `severity`). Check `DiditAllowSeverity`. |
 | `kytAlreadyVerified` in CMS | The check was already done. It only runs when `kytStatus = pending`. |
 | `noDataToGeneratePdf` | Run `withdrawalKyt` first so that `kytRawBody` is saved. |
 
-## 11. Other notes
+## 11. Appendix
 
-- Didit has its own dashboard and docs. Ask the team lead for account access. Make sure the account uses a company email, not a personal one.
-- The API key is a secret. Rotate it if you think it leaked.
+| Resource | URL |
+|---|---|
+| Main Website | [Visit Website](https://didit.me/) |
+| API Documentation | [View API Docs](https://docs.didit.me/api-reference/overview) |
+| Create Transaction Crypto Value | [View Create Transaction Doc](https://docs.didit.me/management-api/transactions/create#body-transaction-details-currency)
+
+---
+
+1. API Key ![didit-api-key](./images/didit-images/didit-api-key.png)
+2. Deposit Transaction List ![didit-deposit-list](./images/didit-images/didit-deposit-list.png)
+3. Deposit Transaction Download PDF ![didit-deposit-pdf](./images/didit-images/didit-deposit-pdf.png)
+4. Deposit Transaction Rules ![didit-transaction-rules](./images/didit-images/didit-transaction-rules.png)
+5. Low Balance Alert ![didit-low-balance-alert](./images/didit-images/didit-low-balance-alert.png)
