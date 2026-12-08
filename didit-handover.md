@@ -15,15 +15,6 @@ Main code file: `packages/common/services/diditService.ts`
 
 ---
 
-## 2. Simple Words (Glossary)
-
-| Word | Meaning |
-| --- | --- |
-
-## 3. Sequence Diagram
-
----
-
 ## 2. Where is Didit Used?
 
 | File | Purpose |
@@ -57,10 +48,10 @@ Notes:
 
 ### 4.1 Check Result Helpers
 
-| Function | Used for | Returns |
-| --- | --- | --- |
-| `validateCreateTransactionPayload` | Deposit result | `validTransactionStatus`, `validStatus`, `allowedSeverity` |
-| `validateScreeningPayload` | Withdrawal result | `validStatus`, `allowedSeverity` |
+| Function | Used for |
+| --- | --- |
+| `validateCreateTransactionPayload` | Deposit result |
+| `validateScreeningPayload` | Withdrawal result |
 
 The result **passes** only when **all** values are `true`.
 
@@ -74,9 +65,9 @@ The result **passes** only when **all** values are `true`.
 
 Risk levels `HIGH` and `CRITICAL` always **fail**. The allowed list is `DiditAllowSeverity` in `didit.types.ts`.
 
-## 6. Flows
+## 5. Flows
 
-### 6.1 Deposit (NowPayments IPN)
+### 5.1 Deposit (NowPayments IPN)
 
 1. NOWPayments tells us the deposit is **completed** (IPN message).
 2. We check the amount is not zero and not below the minimum.
@@ -85,13 +76,13 @@ Risk levels `HIGH` and `CRITICAL` always **fail**. The allowed list is `DiditAll
    - **Pass**: `kytStatus = verifiedPass`. Then we credit the player's wallet.
    - **Fail**: `kytStatus = verifiedFail`, deposit status = `Failed`. We send a "deposit failed" email and an SSE event `DepositRejected`. No credit.
 
-### 6.2 Deposit (CMS Manual)
+### 5.2 Deposit (CMS Manual)
 
 - Admin runs the check for deposits where `kytStatus` is still `pending`.
 - If `kytStatus` is not `pending`, it throws `kytAlreadyVerified`.
 - On fail, the deposit becomes `Failed` and a `DepositRejected` event is sent.
 
-### 6.3 Withdrawal (CMS Manual)
+### 5.3 Withdrawal (CMS Manual)
 
 - Admin runs the check when `kytStatus` is `pending`.
 - Call `walletScreening` with `direction = outbound`.
@@ -101,15 +92,15 @@ Risk levels `HIGH` and `CRITICAL` always **fail**. The allowed list is `DiditAll
   - Normal approve needs `kytStatus = verifiedPass`.
   - **Force approve** is allowed if the KYT is not `pending` (so a `verifiedFail` can be forced). It cannot be forced while still `pending`.
 
-### 6.4 Generate Withdrawal PDF report
+### 5.4 Generate Withdrawal PDF report
 
 `withdrawalKytPdf` reads `kytRawBody` and calls `walletScreeningPdf` to get PDF. If `kytRawBody` is empty, it throws `noDataToGeneratePdf`. So run `withdrawalKyt` first.
 
-## 7. KYT Status Enum
+## 6. KYT Status Enum
 
 `pending` → `verifiedPass` or `verifiedFail` (see `KytStatus`).
 
-## 8. Didit Deposit Request Body
+## 7. Didit Deposit Request Body
 
 In `createTransaction`:
 
@@ -121,14 +112,14 @@ In `createTransaction`:
 
 If you add a **new coin**, add it to `NpCurrencyDiditCurrencyMap`.
 
-## 9. Things to Know / Known Limits
+## 8. Things to Know / Known Limits
 
 1. **No retry.** If Didit is down, the call fails once. A deposit will become `Failed`. Require admin manual intervention.
 2. The `assetSymbol` is sent to Didit as `blockchain` in `walletScreening`. Make sure the value matches what Didit accepts.
 3. In `NpCurrencyDiditCurrencyMap`, Binance USDT uses `BNB` value. But Tron USDT uses `USDT` value. Make sure to test `createTransaction` for future chain USDT. Didit documentation fails to specify the correct value.
 4. CMS can only view the withdrawal screening PDF report. Deposit screening PDF report can only be viewed in the Didit dashboard.
 
-## 10. Troubleshooting
+## 9. Troubleshooting
 
 | Problem | What to check |
 | --- | --- |
@@ -136,13 +127,13 @@ If you add a **new coin**, add it to `NpCurrencyDiditCurrencyMap`.
 | `kytAlreadyVerified` in CMS | The check was already done. It only runs when `kytStatus = pending`. |
 | `noDataToGeneratePdf` | Run `withdrawalKyt` first so that `kytRawBody` is saved. |
 
-## 11. Appendix
+## 10. Appendix
 
 | Resource | URL |
 |---|---|
 | Main Website | [Visit Website](https://didit.me/) |
 | API Documentation | [View API Docs](https://docs.didit.me/api-reference/overview) |
-| Create Transaction Crypto Value | [View Create Transaction Doc](https://docs.didit.me/management-api/transactions/create#body-transaction-details-currency)
+| Create Transaction Currency Value | [View Create Transaction Doc](https://docs.didit.me/management-api/transactions/create#body-transaction-details-currency)
 
 ---
 
