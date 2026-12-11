@@ -326,3 +326,10 @@ Set in the `.env` file. See `.env-sample` and `commonConfig.ts`.
 | Main Website | [Visit Website](https://nowpayments.io/) |
 | API Documentation | [View Link](https://nowpayments.io/api) [View Postman](https://documenter.getpostman.com/view/7907941/2s93JusNJt) |
 
+1. Deposit List ![np-deposit-list](./images/np-images/np-deposit-list.png)
+2. Custody ![np-custody](./images/np-images/np-custody.png)
+3. Withdrawal List ![np-withdrawal-list](./images/np-images/np-withdrawal-list.png)
+4. API Key ![np-api-key](./images/np-images/np-api-key.png)
+5. Payment Config ![np-payment-config](./images/np-images/np-payment-config.png)
+6. IPN ![np-ipn](./images/np-images/np-ipn.png)
+7. Invite Team ![np-invite-team](./images/np-images/np-invite-team.png)
