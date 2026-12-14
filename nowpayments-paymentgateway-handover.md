@@ -46,7 +46,7 @@ Prerequisite file: `packages/common/models/main/paymentGateways.ts`
 | `email` | NP account email. | No | Yes |
 | `password` | NP account password. | No | Yes |
 | `secret2fa` | NP 2FA secret (to make TOTP code). | No | Yes |
-| `isActive` | `true` = can be used. `false` = stopped. | Yes | Yes |
+| `isActive` | `true` = enabled. `false` = disabled. | Yes | Yes |
 | `platform`, `operator`, `brand` | Which POB owns this gateway. | Yes | Yes |
 
 Notes:
@@ -58,7 +58,7 @@ Notes:
 
 ---
 
-### CMS APIs
+### 4. CMS APIs
 
 All routes need admin login.
 
@@ -79,37 +79,17 @@ Notes:
 
 ---
 
-## 4. Sequence Diagram
+## 5. Sequence Diagram
 
-```text
-                       DEPOSIT
-Player          app                  NP              payment (IPN)
-  | get address  |                   |                    |
-  |------------->| find deposit gateway (brand)           |
-  |              | create payment -->|                    |
-  |<-- address --|<-- pay_address ---|                    |
-  |----------- sends crypto ------------>                  |
-  |              |                   |--- IPN ----------->|
-  |              |                   |  find brand by address
-  |              |                   |  find gateway -> check signature
-  |              |                   |  KYT check, credit wallet
+### 5.1 Deposit
+![np-deposit-sequence-diagram](./images/np-images/np-deposit-sequence-diagram.png)
 
-                       WITHDRAWAL
-Player      app                CMS (admin)               NP        payment (IPN)
-  | request  | find withdraw gateway (must be active)
-  |--------->| save withdrawal (pendingLock)
-  |          |   admin lock + approve
-  |          |------------>| find withdraw gateway (brand)
-  |          |             | create payout --------------->|
-  |          |             | verify with 2FA ------------->|
-  |          |             |                               |-- IPN -->|
-  |          |             |                find gateway -> check signature
-  |          |             |                refund if failed / done if finished
-```
+### 5.2 Withdrawal
+![np-withdrawal-sequence-diagram](./images/np-images/np-withdrawal-sequence-diagram.png)
 
 ---
 
-## 5. Which Package Does What?
+## 6. Which Package Does What?
 
 | Package | Purpose |
 | --- | --- |
@@ -121,7 +101,7 @@ Player      app                CMS (admin)               NP        payment (IPN)
 
 ---
 
-## 6. What Does `NowPaymentsService` do?
+## 7. What Does `NowPaymentsService` do?
 
 | Method  | Function | API Key |
 | --- | --- | --- |
@@ -136,7 +116,7 @@ Player      app                CMS (admin)               NP        payment (IPN)
 | `getBalance` | Not in used. | **Global** |
 | `verifyIpnSignature({ secretIpn }, payload, sig)` | Checks the IPN signature. | **Gateway** |
 
-### Two Types of API Header
+### 7.1 Two Types of API Header
 
 | Call type | Header |
 | --- | --- |
@@ -149,9 +129,9 @@ The Redis key is **per gateway**: `np:payout:jwt:{paymentGatewayId}`.
 
 ---
 
-## 7. Deposit Flow
+## 8. Deposit Flow
 
-### 7.1 Player Asks for a Deposit Address
+### 8.1 Player Asks for a Deposit Address
 
 1. Check the player: email verified. If the brand needs KYC, KYC must be approved.
 2. Find the **deposit gateway** for the player's brand using Redis.
@@ -171,7 +151,7 @@ The Redis key is **per gateway**: `np:payout:jwt:{paymentGatewayId}`.
 > The address belongs to the player. After the first deposit, the player keeps using it.
 > `price_amount` is only a dummy amount to get the address. We always credit the real amount from `actually_paid`.
 
-### 7.2 Player Sends Crypto → NP Sends IPN
+### 8.2 Player Sends Crypto → NP Sends IPN
 
 1. IPN arrives at `POST /ipn`.
 2. Find the **brand** from the IPN:
@@ -190,7 +170,7 @@ The Redis key is **per gateway**: `np:payout:jwt:{paymentGatewayId}`.
      5. Tell the player the deposit is completed.
    - `failed` / `refunded` / `expired` → set that status and tell the player.
 
-### 7.3 NP Status → Our Status
+### 8.3 NP Status → Our Status
 
 | NP status | Our `DepositStatus` |
 | --- | --- |
@@ -207,9 +187,9 @@ Notes:
 
 ---
 
-## 8. Withdrawal Flow
+## 9. Withdrawal Flow
 
-### 8.1 Player Create Withdraw Address and Requests Withdrawal
+### 9.1 Player Create Withdraw Address and Requests Withdrawal
 
 - Both find the **withdraw gateway** of the brand.
 - Withdraw address is configured based on selected blockchain only or with selected asset symbol.
@@ -217,7 +197,7 @@ Notes:
 - The `paymentGateway` and `gatewayCode` are saved on the withdraw address and on the withdrawal record.
 - The withdrawal starts at `pendingLock`. The player's balance is taken first.
 
-### 8.2 CMS Admin Approval
+### 9.2 CMS Admin Approval
 
 Withdrawal states: `pendingLock` → `pendingApproval` → `processing` → `completed`
 (other end states: `failed`, `rejected`).
@@ -237,14 +217,14 @@ Withdrawal states: `pendingLock` → `pendingApproval` → `processing` → `com
 
 If admin **rejects**, the player is refunded.
 
-### 8.3 NP Sends Payout IPN
+### 9.3 NP Sends Payout IPN
 
 1. Find withdrawal transaction by `payoutId`.
 2. Change the state using `WithdrawalStateMachine`. Duplicate or old IPN is ignored.
 3. `failed` → **refund** the player and tell the player.
 4. `completed` → update the player summary, inform player.
 
-### 8.4 NP Status → Our Status
+### 9.4 NP Status → Our Status
 
 | NP payout status | Our `WithdrawalStatus` |
 | --- | --- |
@@ -254,7 +234,7 @@ If admin **rejects**, the player is refunded.
 
 ---
 
-## 9. Settings (Environment Variables)
+## 10. Settings (Environment Variables)
 
 Set in the `.env` file. See `.env-sample` and `commonConfig.ts`.
 
@@ -269,7 +249,7 @@ Set in the `.env` file. See `.env-sample` and `commonConfig.ts`.
 
 ---
 
-## 10. Things to Know / Known Limits
+## 11. Things to Know / Known Limits
 
 1. **Each brand needs its own gateways.** A new brand cannot deposit or withdraw until admin creates an **active** `deposit` gateway and `withdraw` gateway.
 2. **Some calls still use the global `NP_API_KEY`, not the gateway key.** These are `getDepositMinimumAmount`, `getWithdrawalMinimumAmount`, `getBalance` and `getAvailableCurrencies`.
@@ -284,7 +264,7 @@ Set in the `.env` file. See `.env-sample` and `commonConfig.ts`.
 
 ---
 
-## 11. Troubleshooting
+## 12. Troubleshooting
 
 | Problem | What to check |
 | --- | --- |
@@ -298,7 +278,7 @@ Set in the `.env` file. See `.env-sample` and `commonConfig.ts`.
 
 ---
 
-## 12. Where NowPayments is Used in the Code
+## 13. Where NowPayments is Used in the Code
 
 | File | Purpose |
 | --- | --- |
