@@ -25,6 +25,8 @@ Main code file: `packages/common/services/diditService.ts`
 | `packages/cms/src/services/adminDepositService.ts` | Deposit: manual check (CMS) |
 | `packages/cms/src/services/adminWithdrawalService.ts` | Withdrawal: manual check & PDF report (CMS) | 
 
+---
+
 ## 3. Settings (Environment Variables)
 
 Set in the `.env` file. See `.env-sample` and `commonConfig.ts`.
@@ -33,6 +35,8 @@ Set in the `.env` file. See `.env-sample` and `commonConfig.ts`.
 | --- | --- |
 | `DIDIT_API_KEY` | Our Didit API key. Sent in the header `x-api-key`. |
 | `DIDIT_API_HOST` | Didit API URL |
+
+---
 
 ## 4. What Does `DiditService` do?
 
@@ -65,6 +69,8 @@ The result **passes** only when **all** values are `true`.
 
 Risk levels `HIGH` and `CRITICAL` always **fail**. The allowed list is `DiditAllowSeverity` in `didit.types.ts`.
 
+---
+
 ## 5. Flows
 
 ### 5.1 Deposit (NowPayments IPN)
@@ -96,9 +102,13 @@ Risk levels `HIGH` and `CRITICAL` always **fail**. The allowed list is `DiditAll
 
 `withdrawalKytPdf` reads `kytRawBody` and calls `walletScreeningPdf` to get PDF. If `kytRawBody` is empty, it throws `noDataToGeneratePdf`. So run `withdrawalKyt` first.
 
+---
+
 ## 6. KYT Status Enum
 
 `pending` → `verifiedPass` or `verifiedFail` (see `KytStatus`).
+
+---
 
 ## 7. Didit Deposit Request Body
 
@@ -112,12 +122,16 @@ In `createTransaction`:
 
 If you add a **new coin**, add it to `NpCurrencyDiditCurrencyMap`.
 
+---
+
 ## 8. Things to Know / Known Limits
 
 1. **No retry.** If Didit is down, the call fails once. A deposit will become `Failed`. Require admin manual intervention.
 2. The `assetSymbol` is sent to Didit as `blockchain` in `walletScreening`. Make sure the value matches what Didit accepts.
 3. In `NpCurrencyDiditCurrencyMap`, Binance USDT uses `BNB` value. But Tron USDT uses `USDT` value. Make sure to test `createTransaction` for future blockchain USDT. Didit documentation fails to specify the correct value.
 4. CMS can only view the withdrawal screening PDF report. Deposit screening PDF report can only be viewed in the Didit dashboard.
+
+---
 
 ## 9. Troubleshooting
 
@@ -127,13 +141,23 @@ If you add a **new coin**, add it to `NpCurrencyDiditCurrencyMap`.
 | `kytAlreadyVerified` in CMS | The check was already done. It only runs when `kytStatus = pending`. |
 | `noDataToGeneratePdf` | Run `withdrawalKyt` first so that `kytRawBody` is saved. |
 
-## 10. Appendix
+---
+
+## 10. Test Plan
+- Didit doesn't have a testing environment for deposit transaction & wallet screening, it will return a positive screening result.
+- Top-up the Didit development account to proceed with live screening.
+- Deposit the minimum amount of crypto to a player's wallet in development environment and retrieve the screening logs.
+
+---
+
+## 11. Appendix
 
 | Resource | URL |
 |---|---|
 | Main Website | [Visit Website](https://didit.me/) |
 | API Documentation | [View API Docs](https://docs.didit.me/api-reference/overview) |
 | Create Transaction Currency Value | [View Create Transaction Doc](https://docs.didit.me/management-api/transactions/create#body-transaction-details-currency)
+| SR Postman | [View SR Postman](https://grey-rocket-454011.postman.co/workspace/StackRoll~6c046d6f-991e-4bf3-9283-9833cf4aad10/folder/34679546-e69db6fe-14f8-4adb-9b60-c39d770dc0cc?action=share&source=copy-link&creator=36650628) |
 
 ---
 

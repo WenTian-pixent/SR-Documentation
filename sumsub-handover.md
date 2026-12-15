@@ -171,7 +171,18 @@ Please make sure these are set in the Sumsub dashboard:
 
 ---
 
-## 12. Appendix
+## 12. Test Plan
+- Make sure the API key environment variable is using the sandbox key.
+- Create a webhook that connects to your development domain URL (ex. ngrok).
+- In the Sumsub dashboard, select the one of the verification level:
+  - Select `Verification links`, enter the player's `externalPlayerId` to run externally without going through the WebSDK.
+- Modify the player's parameters in MongoCompass and delete Redis cache for testing.
+
+![sumsub-test-plan](./images/sumsub-images/sumsub-test-plan.png)
+
+---
+
+## 13. Appendix
 
 | Resource | URL |
 |---|---|
@@ -179,6 +190,7 @@ Please make sure these are set in the Sumsub dashboard:
 | API Documentation | [View API Docs](https://docs.sumsub.com/reference/about-sumsub-api) |
 | API Sign Requests | [View API Sign Guide](https://docs.sumsub.com/reference/authentication#sign-requests) |
 | WebSDK Documentation | [View WebSDK Docs](https://docs.sumsub.com/docs/about-web-sdk)
+| SR Postman | [View SR Postman](https://grey-rocket-454011.postman.co/workspace/StackRoll~6c046d6f-991e-4bf3-9283-9833cf4aad10/folder/34679546-10a192ac-c848-4c09-8ca0-68e052043270?action=share&source=copy-link&creator=36650628)  |
 
 ---
 

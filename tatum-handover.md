@@ -205,13 +205,21 @@ If the secret in Tatum and in our `.env` is different, **every webhook will fail
 
 ---
 
-## 12. Appendix
+## 13. Test Plan
+- Use your own Tatum account API key.
+- There is maximum number of 5 saved alerts and 100 alert notifications for the free plan.
+- Use the provided APIs saved in Postman for development purposes (use the correct API key).
+
+---
+
+## 14. Appendix
 
 | Resource | URL |
 |---|---|
 | Main Website | [Visit Website](https://tatum.io/) |
 | API Documentation | [View API Docs](https://docs.tatum.io/reference/getting-started) |
 | Pricing (Alerts limit) | [View Pricing](https://tatum.io/pricing) |
+| SR Postman | [View SR Postman](https://grey-rocket-454011.postman.co/workspace/StackRoll~6c046d6f-991e-4bf3-9283-9833cf4aad10/folder/34679546-5c53782e-425c-4ceb-9488-6b1ec6374457?action=share&source=copy-link&creator=36650628) |
 
 ---
 

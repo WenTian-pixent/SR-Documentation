@@ -58,7 +58,7 @@ Notes:
 
 ---
 
-### 4. CMS APIs
+## 4. CMS APIs
 
 All routes need admin login.
 
@@ -299,12 +299,23 @@ Set in the `.env` file. See `.env-sample` and `commonConfig.ts`.
 | `packages/cms/src/services/adminWithdrawalService.ts` | Admin approve / reject withdrawals |
 | `packages/cms/src/services/cryptoCurrencyService.ts` | Admin adds crypto currency |
 
-## Appendix
+---
+
+## 14. Test Plan
+- When creating deposit payment address, the assigned IPN URL is bound to the deposit address, is non-editable after creation.
+- Prepare a deposit address with IPN URL that uses your development domain (ex. ngrok)
+- Use the provided deposit/withdrawal IPN webhook body sample to run in Postman for testing purposes.
+- Remove/Comment the webhook signature validation logic in `/ipn`.
+
+---
+
+## 15. Appendix
 
 | Resource | URL |
 |---|---|
 | Main Website | [Visit Website](https://nowpayments.io/) |
-| API Documentation | [View Link](https://nowpayments.io/api) [View Postman](https://documenter.getpostman.com/view/7907941/2s93JusNJt) |
+| API Documentation | [View Link](https://nowpayments.io/api), [View Postman](https://documenter.getpostman.com/view/7907941/2s93JusNJt) |
+| SR Postman | [View SR Postman](https://grey-rocket-454011.postman.co/workspace/StackRoll~6c046d6f-991e-4bf3-9283-9833cf4aad10/folder/34679546-17235a42-0e61-49b9-af12-d3e00b106ac0?action=share&source=copy-link&creator=36650628)
 
 1. Deposit List ![np-deposit-list](./images/np-images/np-deposit-list.png)
 2. Custody ![np-custody](./images/np-images/np-custody.png)
