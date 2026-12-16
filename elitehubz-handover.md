@@ -248,6 +248,14 @@ The error mapping is in the `errorHandler` function at the bottom of `eliteHubzR
   - `TCKT-20261119035652` - Failed
 - Copy the request body in the website, modify accordingly, then paste and run in Postman
 - An alternative method is to establish a Ngrok connection. Inform EliteHubz tech support to change the callback URL.
+- In the QAT testing website, configure the setup as follow:
+  - Select `Full Suite (JILI)`.
+  - Currency `MYR` and amount.
+  - Site Code `E1005` for `MYR` currency.
+  - Callback URL either the dev domain or your own Ngrok.
+  - Prepare 3 unique players launch the JILI game `Chin Shi Huang` (game ID: `JILI_2`)
+  - Get the `customToken` in `playerGameSessions` collection, then paste in the 3 input boxes
+  - Fill in the API key input box (value is unique to each `SiteCode`)
 
 ---
 
