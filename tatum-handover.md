@@ -214,6 +214,8 @@ If the secret in Tatum and in our `.env` is different, **every webhook will fail
 
 ## 14. Appendix
 
+### 14.1 Links
+
 | Resource | URL |
 |---|---|
 | Main Website | [Visit Website](https://tatum.io/) |
@@ -223,6 +225,128 @@ If the secret in Tatum and in our `.env` is different, **every webhook will fail
 
 ---
 
+### 14.2 Dashboard
+
 1. API Keys ![tatum-apikeys](./images/tatum-images/tatum-apikeys.png)
 2. Alerts ![tatum-alerts](./images/tatum-images/tatum-alerts.png)
 3. Create Alert ![tatum-create-alert](./images/tatum-images/tatum-create-alert.png)
+
+---
+
+### 14.3 Webhook Payload
+
+```json
+// Tron Tether
+// Payload with default template
+{
+  "kind": "token_transfer",
+  "blockHash": "00000000051e2a883a92943274f7cbc4ca8eec461b6eab83db883442c9545b8c",
+  "blockNumber": 85863048,
+  "blockTimestamp": 1788260715000,
+  "txId": "ad9821487df8494f930cdaac215d84705ea244a2072069facdb55883069cf6e3",
+  "txTimestamp": 1788260711828,
+  "from": "TZ4F3fQsKXKVjBJnAkcXtLrtBQzszrtfJ5",
+  "to": "TYDhcJd3c9GiwCHUQDb5eM5vtU3H3oZ74w",
+  "value": "13",
+  "contractAddress": "TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t",
+  "currency": "TRON",
+  "logIndex": 1,
+  "tokenMetadata": {
+    "type": "fungible",
+    "symbol": "USDT",
+    "name": "TetherToken",
+    "decimals": 6
+  },
+  "chain": "tron-mainnet",
+  "subscriptionId": "6a96aed98a83967fc3881676",
+  "subscriptionType": "INCOMING_FUNGIBLE_TX"
+}
+```
+```json
+// Ethereum Tether
+// Payload with default template
+{
+  "kind": "token_transfer",
+  "blockHash": "0x044b2ea68a0e7f18c3fd75c13e77eda143448cb9a67b99708a6db50768132ef4",
+  "blockNumber": 25793550,
+  "blockTimestamp": 1787195411000,
+  "txId": "0x8e21d10695907e2405c7352089c21e6d626fc45ef18d859e7bec71c77027b04a",
+  "txTimestamp": 1787195411000,
+  "from": "0xc1746ef37fb8d2a9e5706b414a0566fd0f158458",
+  "to": "0xaa8ba7d4611437141192e7ceced531bc0a133efb",
+  "value": "82.455614",
+  "contractAddress": "0xdac17f958d2ee523a2206206994597c13d831ec7",
+  "currency": "ETH",
+  "logIndex": 0,
+  "tokenMetadata": {
+    "type": "fungible",
+    "symbol": "USDT",
+    "name": "Tether USD",
+    "decimals": 6
+  },
+  "chain": "ethereum-mainnet",
+  "subscriptionId": "6a866fe7f25d230b178b1a70",
+  "subscriptionType": "INCOMING_FUNGIBLE_TX"
+}
+```
+```json
+// Tron Native
+// Payload with default template
+{
+  "kind": "transfer",
+  "blockHash": "00000000051ef1ed024bc144f5c5b3a67ecc7eb65bc066b69f3075e565126208",
+  "blockNumber": 85914093,
+  "blockTimestamp": 1788413901000,
+  "txId": "7284ae6015054bca45304e40b6775ceb00b11adb95c4f2c54df06912d9ebc984",
+  "txTimestamp": 1788413893590,
+  "from": "TFgkVL1eB3LzYvtCnon5TEiAiUowQVZwf1",
+  "to": "TRFDKBJghpLVs3WH7ebwxrML5533333333",
+  "value": "2",
+  "currency": "TRON",
+  "tokenMetadata": {
+    "type": "native",
+    "symbol": "TRX",
+    "name": "Tronix",
+    "decimals": 6
+  },
+  "chain": "tron-mainnet",
+  "subscriptionId": "6a9907b01af6511fdf412e89",
+  "subscriptionType": "INCOMING_NATIVE_TX"
+}
+```
+```json
+// Bitcoin Native
+// Payload without template
+{
+  "currency": "BTC",
+  "chain": "bitcoin-mainnet",
+  "amount": "3.14673093",
+  "address": "bc1qwzrryqr3ja8w7hnja2spmkgfdcgvqwp5swz4af4ngsjecfz0w0pqud7k38",
+  "subscriptionId": "6a85c3f63e580bed092701c9",
+  "subscriptionType": "INCOMING_NATIVE_TX",
+  "blockNumber": 963186,
+  "txId": "223507a3527a8c662be7b9d005427759b55ef8c0cad496efd0fea1553ae4f783",
+  "mempool": false,
+  "timestamp": 1787152659753
+}
+```
+```json
+// Solana Native
+// Payload without template
+{
+  "currency": "SOL",
+  "chain": "solana-mainnet",
+  "amount": "3.043468824",
+  "address": "5gUuDFHswKi2QMA1qJHf6FEVhNCrHnyAdfWniMaUUPE4",
+  "counterAddresses": [
+    "4a9cYDxkfsL9xDT8mhYdxC6Em1bu1gWuh7d3mFQwxUeG",
+    "AnppRemLRErjaq6cMRhDLNPssZvzQzDdWhkPFdT4Z55e"
+  ],
+  "subscriptionId": "6a8591edb236cfd2703a1e5a",
+  "subscriptionType": "INCOMING_NATIVE_TX",
+  "blockNumber": 440256206,
+  "txId": "4sAQJpuFHzez5icgSbzBCsvKKWR6v8cP7XvDkn81hvpVRM8HnkDtwR48iMbciUYtLYSRp6tswyqf8Ry3AqzmtFKX",
+  "mempool": false,
+  "timestamp": 1787138695261
+}
+```
